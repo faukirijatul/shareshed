@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { TOOL_CATEGORIES, TOOL_CONDITIONS } from "@/convex/constants";
+
 import { AppError, ERROR_CODES } from "./errors";
 
 /**
@@ -16,26 +18,6 @@ export function parseOrThrow<TSchema extends z.ZodType>(
   }
   return result.data;
 }
-
-// Mirrors docs/DESIGN_SYSTEM.md sections 6 and 7.
-export const TOOL_CATEGORIES = [
-  "power tools",
-  "garden",
-  "kitchen",
-  "camping",
-  "cleaning",
-  "automotive",
-  "electronics",
-  "other",
-] as const;
-
-export const TOOL_CONDITIONS = [
-  "new",
-  "like-new",
-  "good",
-  "fair",
-  "worn",
-] as const;
 
 export const toolCategorySchema = z.enum(TOOL_CATEGORIES);
 export const toolConditionSchema = z.enum(TOOL_CONDITIONS);
