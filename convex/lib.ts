@@ -25,6 +25,17 @@ export async function requireUser(
   return user;
 }
 
+/** Resolve the current user and require the admin role. */
+export async function requireAdmin(
+  ctx: QueryCtx | MutationCtx,
+): Promise<Doc<"users">> {
+  const user = await requireUser(ctx);
+  if (user.role !== "admin") {
+    throw new Error("Admin only");
+  }
+  return user;
+}
+
 /** Append an audit entry. See docs/DATABASE.md rule 6. */
 export async function writeAudit(
   ctx: MutationCtx,

@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShareShed — UI preview</title>
+    <style>
+      :root {
+        --background: #f8faf9;
+        --surface: #ffffff;
+        --foreground: #0f1b14;
+        --muted: #5b6b62;
+        --primary: #1f7a4d;
+        --primary-foreground: #ffffff;
+        --accent: #e8a33d;
+        --danger: #b3261e;
+        --success: #1f7a4d;
+        --border: #e2e8e4;
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      a {
+        color: inherit;
+      }
+
+      /* Preview controls */
+      .controls {
+        background: #0f1b14;
+        color: #cfd8d3;
+        font-size: 13px;
+        padding: 10px 0;
+      }
+      .controls .container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+      }
+      .controls strong {
+        color: #fff;
+        font-weight: 600;
+      }
+      .controls label {
+        cursor: pointer;
+      }
+      .controls input {
+        accent-color: var(--accent);
+        margin-right: 6px;
+      }
+
+      /* Nav */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(248, 250, 249, 0.9);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      nav .container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+      }
+      .brand .mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--primary);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 15px;
+      }
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: var(--accent);
+        display: grid;
+        place-items: center;
+        color: #3a2a08;
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        padding: 8px 14px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .btn-outline {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--foreground);
+      }
+      .btn-danger {
+        background: transparent;
+        border-color: var(--border);
+        color: var(--danger);
+      }
+      .btn-sm {
+        padding: 5px 10px;
+        font-size: 13px;
+      }
+
+      /* Pills + badges */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .pill::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+      .pill-available,
+      .pill-returned {
+        background: #e7f4ec;
+        color: var(--success);
+      }
+      .pill-reserved,
+      .pill-scheduled {
+        background: #fdf1dc;
+        color: #9a6512;
+      }
+      .pill-on-loan,
+      .pill-active {
+        background: #eef1ef;
+        color: var(--muted);
+      }
+      .pill-overdue {
+        background: #fbe9e8;
+        color: var(--danger);
+      }
+      .badge {
+        display: inline-block;
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 12px;
+        background: #eef1ef;
+        color: var(--muted);
+        text-transform: capitalize;
+      }
+
+      /* Layout */
+      section {
+        padding: 32px 0;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .grid-tools {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+      }
+      .card h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .row-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 13px;
+      }
+      .mt-1 {
+        margin-top: 4px;
+      }
+      .mt-2 {
+        margin-top: 8px;
+      }
+      .mt-3 {
+        margin-top: 12px;
+      }
+      .stack {
+        display: grid;
+        gap: 10px;
+      }
+
+      /* Tabs */
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .tab {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .tab.active {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+
+      /* Form */
+      label.field {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 14px;
+        background: #fff;
+        color: var(--foreground);
+      }
+      h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0 0 4px;
+      }
+      h1.display {
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      .hero {
+        padding: 56px 0 24px;
+      }
+      .hero p {
+        font-size: 18px;
+        color: var(--muted);
+        margin: 12px 0 20px;
+      }
+      .hide {
+        display: none !important;
+      }
+      .footer {
+        color: var(--muted);
+        font-size: 13px;
+        padding: 32px 0;
+        border-top: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <div class="container">
+        <strong>ShareShed UI preview</strong>
+        <span class="muted">Static mockup — not the running app</span>
+        <label
+          ><input type="radio" name="view" value="landing" checked /> Landing
+          (public)</label
+        >
+        <label
+          ><input type="radio" name="view" value="dashboard" /> Dashboard
+          (signed in)</label
+        >
+      </div>
+    </div>
+
+    <!-- ===================== LANDING ===================== -->
+    <div id="view-landing">
+      <nav>
+        <div class="container">
+          <div class="brand"><span class="mark">S</span> ShareShed</div>
+          <button class="btn btn-primary">Sign in to lend or borrow</button>
+        </div>
+      </nav>
+
+      <div class="container">
+        <div class="hero">
+          <h1 class="display">ShareShed</h1>
+          <p>Borrow what you need. Lend what you don&rsquo;t.</p>
+          <button class="btn btn-primary">Sign in to lend or borrow</button>
+        </div>
+
+        <section>
+          <h2>Available tools nearby</h2>
+          <p class="muted small">
+            Only the name and category are shown until you sign in.
+          </p>
+          <div class="grid-tools mt-3 grid">
+            <div class="card">
+              <div class="row-between">
+                <h3>Cordless Drill</h3>
+                <span class="badge">power tools</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row-between">
+                <h3>Lawn Mower</h3>
+                <span class="badge">garden</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row-between">
+                <h3>Stand Mixer</h3>
+                <span class="badge">kitchen</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row-between">
+                <h3>Camping Tent (4p)</h3>
+                <span class="badge">camping</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row-between">
+                <h3>Pressure Washer</h3>
+                <span class="badge">cleaning</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row-between">
+                <h3>Car Jack &amp; Stands</h3>
+                <span class="badge">automotive</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <div id="view-dashboard" class="hide">
+      <nav>
+        <div class="container">
+          <div class="brand"><span class="mark">S</span> ShareShed</div>
+          <div class="row-between">
+            <span class="muted small">Fauki Rijatul H</span>
+            <span class="avatar">F</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="container">
+        <section>
+          <h1 style="font-size: 24px; font-weight: 700; margin: 8px 0 20px">
+            Dashboard
+          </h1>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="all">All tools</button>
+            <button class="tab" data-tab="listings">My listings</button>
+            <button class="tab" data-tab="requests">My requests</button>
+            <button class="tab" data-tab="incoming">Incoming requests</button>
+          </div>
+
+          <!-- All tools -->
+          <div id="tab-all">
+            <label class="field" style="max-width: 240px; margin-bottom: 16px">
+              Category
+              <select>
+                <option>All</option>
+                <option>power tools</option>
+                <option>garden</option>
+                <option>kitchen</option>
+                <option>camping</option>
+                <option>cleaning</option>
+              </select>
+            </label>
+            <div class="grid-tools grid">
+              <div class="card">
+                <div class="row-between">
+                  <h3>Cordless Drill</h3>
+                  <span class="pill pill-available">available</span>
+                </div>
+                <p class="muted small mt-1">power tools · good</p>
+                <p class="small mt-2">
+                  18V drill with two batteries and a 32-piece bit set.
+                </p>
+                <div class="mt-3">
+                  <button class="btn btn-primary btn-sm">
+                    Request to borrow
+                  </button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="row-between">
+                  <h3>Lawn Mower</h3>
+                  <span class="pill pill-on-loan">on loan</span>
+                </div>
+                <p class="muted small mt-1">garden · fair</p>
+                <p class="small mt-2">
+                  Petrol mower, self-propelled. Back on 20 Jun.
+                </p>
+              </div>
+              <div class="card">
+                <div class="row-between">
+                  <h3>Stand Mixer</h3>
+                  <span class="pill pill-reserved">reserved</span>
+                </div>
+                <p class="muted small mt-1">kitchen · like-new</p>
+                <p class="small mt-2">
+                  5.5L tilt-head mixer with whisk, dough hook, beater.
+                </p>
+              </div>
+              <div class="card">
+                <div class="row-between">
+                  <h3>Camping Tent (4p)</h3>
+                  <span class="pill pill-available">available</span>
+                </div>
+                <p class="muted small mt-1">camping · good</p>
+                <p class="small mt-2">
+                  Four-person dome tent, quick-pitch poles included.
+                </p>
+                <div class="mt-3">
+                  <button class="btn btn-primary btn-sm">
+                    Request to borrow
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- My listings -->
+          <div id="tab-listings" class="hide">
+            <div
+              class="grid"
+              style="
+                grid-template-columns: minmax(280px, 1fr) 1.4fr;
+                align-items: start;
+              "
+            >
+              <form class="card" onsubmit="return false;">
+                <h3>List a tool</h3>
+                <div class="stack mt-3">
+                  <label class="field"
+                    >Name<input value="Orbital Sander"
+                  /></label>
+                  <label class="field"
+                    >Category
+                    <select>
+                      <option selected>power tools</option>
+                      <option>garden</option>
+                      <option>kitchen</option>
+                    </select>
+                  </label>
+                  <label class="field"
+                    >Condition
+                    <select>
+                      <option>new</option>
+                      <option>like-new</option>
+                      <option selected>good</option>
+                      <option>fair</option>
+                      <option>worn</option>
+                    </select>
+                  </label>
+                  <label class="field"
+                    >Short description<textarea rows="3">
+Random-orbit sander, 125mm, with a pack of discs.</textarea>
+                  </label>
+                  <button class="btn btn-primary" type="submit">
+                    List tool
+                  </button>
+                </div>
+              </form>
+
+              <div>
+                <h2 style="margin-bottom: 12px">My listings</h2>
+                <div class="stack">
+                  <div class="card">
+                    <div class="row-between">
+                      <h3>Cordless Drill</h3>
+                      <span class="pill pill-on-loan">on loan</span>
+                    </div>
+                    <p class="muted small mt-1">power tools · good</p>
+                  </div>
+                  <div class="card">
+                    <div class="row-between">
+                      <h3>Pressure Washer</h3>
+                      <span class="pill pill-available">available</span>
+                    </div>
+                    <p class="muted small mt-1">cleaning · good</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- My requests -->
+          <div id="tab-requests" class="hide">
+            <div class="stack">
+              <div class="card">
+                <div class="row-between">
+                  <h3>Camping Tent (4p)</h3>
+                  <span class="pill pill-scheduled">scheduled</span>
+                </div>
+                <p class="muted small mt-1">18 Jun 2026 → 20 Jun 2026</p>
+                <p class="small mt-1">Loan: scheduled</p>
+              </div>
+              <div class="card">
+                <div class="row-between">
+                  <h3>Stand Mixer</h3>
+                  <span class="pill pill-available">approved</span>
+                </div>
+                <p class="muted small mt-1">12 Jun 2026 → 13 Jun 2026</p>
+                <p class="small mt-1">Loan: active</p>
+                <div class="mt-2">
+                  <button class="btn btn-outline btn-sm">Mark returned</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="row-between">
+                  <h3>Car Jack &amp; Stands</h3>
+                  <span class="pill pill-overdue">declined</span>
+                </div>
+                <p class="muted small mt-1">10 Jun 2026 → 11 Jun 2026</p>
+                <p class="small muted mt-1">Declined by owner</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Incoming requests -->
+          <div id="tab-incoming" class="hide">
+            <div class="stack">
+              <div class="card">
+                <div class="row-between">
+                  <h3>Cordless Drill</h3>
+                  <span class="pill pill-available">pending</span>
+                </div>
+                <p class="muted small mt-1">
+                  Maria S. · 21 Jun 2026 → 23 Jun 2026
+                </p>
+                <div class="mt-2" style="display: flex; gap: 8px">
+                  <button class="btn btn-primary btn-sm">Approve</button>
+                  <button class="btn btn-outline btn-sm">Decline</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="row-between">
+                  <h3>Pressure Washer</h3>
+                  <span class="pill pill-available">approved</span>
+                </div>
+                <p class="muted small mt-1">
+                  Tomás L. · 12 Jun 2026 → 14 Jun 2026
+                </p>
+                <p class="small mt-1">Loan: active</p>
+                <div class="mt-2">
+                  <button class="btn btn-outline btn-sm">Mark returned</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="container">
+        ShareShed — neighborhood tool lending. Static preview for design review.
+      </div>
+    </div>
+
+    <script>
+      const views = {
+        landing: document.getElementById("view-landing"),
+        dashboard: document.getElementById("view-dashboard"),
+      };
+      document.querySelectorAll('input[name="view"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          for (const [key, el] of Object.entries(views))
+            el.classList.toggle("hide", key !== input.value);
+        });
+      });
+
+      const panels = {
+        all: "tab-all",
+        listings: "tab-listings",
+        requests: "tab-requests",
+        incoming: "tab-incoming",
+      };
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document
+            .querySelectorAll(".tab")
+            .forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          for (const [key, id] of Object.entries(panels)) {
+            document
+              .getElementById(id)
+              .classList.toggle("hide", key !== tab.dataset.tab);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
