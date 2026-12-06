@@ -33,10 +33,10 @@ and errors appear in Sentry.
 - [x] Views: all tools (filter by category), My listings, My requests, Incoming requests.
 
 ### 2.3 Roles and rules
-- [ ] `admin`: remove any listing, view all loans, mark a lender as Trusted Lender.
-- [ ] `user`: create, edit, and delete only their own listings; act only on requests
+- [x] `admin`: remove any listing, view all loans, mark a lender as Trusted Lender.
+- [x] `user`: create, edit, and delete only their own listings; act only on requests
       involving their own tools or their own borrowing.
-- [ ] Enforce all of the above in Convex functions, not only in the UI.
+- [x] Enforce all of the above in Convex functions, not only in the UI.
 
 ### 2.4 Automation
 - [ ] n8n workflow: request notification on create/status change (Convex calls a webhook).

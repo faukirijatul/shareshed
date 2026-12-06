@@ -47,6 +47,11 @@ export function AllTools() {
               </div>
               <p className="text-muted mt-1 text-sm">
                 {tool.category} · {tool.condition}
+                {tool.ownerTrusted && (
+                  <span className="text-accent bg-accent/20 ml-2 rounded px-1.5 py-0.5 text-xs font-medium">
+                    trusted lender
+                  </span>
+                )}
               </p>
               <p className="mt-2 text-sm">{tool.description}</p>
               {tool.status === "available" && <RequestForm toolId={tool._id} />}

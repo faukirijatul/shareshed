@@ -6,6 +6,8 @@ import { v } from "convex/values";
 const app = defineApp({
   env: {
     CLERK_JWT_ISSUER_DOMAIN: v.string(),
+    // Comma-separated emails granted the admin role on first sign-in.
+    ADMIN_EMAILS: v.optional(v.string()),
   },
 });
 
