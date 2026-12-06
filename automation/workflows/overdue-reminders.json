@@ -1,0 +1,164 @@
+{
+  "name": "ShareShed - Overdue reminders",
+  "nodes": [
+    {
+      "id": "schedule",
+      "name": "Daily 08:00 WIB",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "days", "triggerAtHour": 8, "triggerAtMinute": 0 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "signGet",
+      "name": "Sign GET",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Sign the GET request (rawBody is empty for GET; docs/AUTOMATION.md §5).\nconst crypto = require('crypto');\nconst secret = $env.SHARESHED_WEBHOOK_SECRET;\nconst base = $env.SHARESHED_CONVEX_URL;\nconst timestamp = Math.floor(Date.now() / 1000).toString();\nconst signature = 'sha256=' + crypto.createHmac('sha256', secret)\n  .update(timestamp + '.').digest('hex');\nreturn [{ json: { url: base + '/automation/overdueLoans?limit=100', timestamp, signature } }];"
+      }
+    },
+    {
+      "id": "fetch",
+      "name": "GET overdueLoans",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-shareshed-timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "x-shareshed-signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "hasLoans",
+      "name": "Has loans?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "has-loans",
+              "leftValue": "={{ $json.loans.length }}",
+              "rightValue": 0,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "signPosts",
+      "name": "Remind & sign",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 200],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One signed recordReminder call per overdue loan (idempotencyKey per day).\nconst crypto = require('crypto');\nconst secret = $env.SHARESHED_WEBHOOK_SECRET;\nconst base = $env.SHARESHED_CONVEX_URL;\nconst loans = $input.first().json.loans || [];\nconst day = new Date().toISOString().slice(0, 10);\nconst out = [];\nfor (const loan of loans) {\n  const body = JSON.stringify({\n    loanId: loan.loanId,\n    sentAt: Date.now(),\n    idempotencyKey: 'REMINDER#' + loan.loanId + '#' + day\n  });\n  const timestamp = Math.floor(Date.now() / 1000).toString();\n  const signature = 'sha256=' + crypto.createHmac('sha256', secret)\n    .update(timestamp + '.' + body).digest('hex');\n  // TODO: send the real reminder to loan.borrowerEmail here.\n  console.log('REMINDER \"' + loan.toolName + '\" -> ' + loan.borrowerEmail);\n  out.push({ json: { url: base + '/automation/recordReminder', body, timestamp, signature } });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "record",
+      "name": "POST recordReminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1200, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            {
+              "name": "x-shareshed-timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "x-shareshed-signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "done",
+      "name": "Done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1440, 200],
+      "parameters": {}
+    },
+    {
+      "id": "none",
+      "name": "No overdue loans",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [960, 420],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Daily 08:00 WIB": {
+      "main": [[{ "node": "Sign GET", "type": "main", "index": 0 }]]
+    },
+    "Sign GET": {
+      "main": [[{ "node": "GET overdueLoans", "type": "main", "index": 0 }]]
+    },
+    "GET overdueLoans": {
+      "main": [[{ "node": "Has loans?", "type": "main", "index": 0 }]]
+    },
+    "Has loans?": {
+      "main": [
+        [{ "node": "Remind & sign", "type": "main", "index": 0 }],
+        [{ "node": "No overdue loans", "type": "main", "index": 0 }]
+      ]
+    },
+    "Remind & sign": {
+      "main": [[{ "node": "POST recordReminder", "type": "main", "index": 0 }]]
+    },
+    "POST recordReminder": {
+      "main": [[{ "node": "Done", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Jakarta" },
+  "staticData": null,
+  "tags": [{ "name": "shareshed" }],
+  "active": false
+}

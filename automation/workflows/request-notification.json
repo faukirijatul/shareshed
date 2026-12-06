@@ -1,0 +1,53 @@
+{
+  "name": "ShareShed - Request notification",
+  "nodes": [
+    {
+      "id": "webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shareshed/request",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "handle",
+      "name": "Verify & notify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 300],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Verify HMAC-SHA256 over timestamp + \".\" + rawBody (docs/AUTOMATION.md §5).\nconst crypto = require('crypto');\n\nconst secret = $env.SHARESHED_WEBHOOK_SECRET;\nconst item = $input.first().json;\nconst headers = item.headers || {};\nconst timestamp = headers['x-shareshed-timestamp'];\nconst signature = headers['x-shareshed-signature'];\nconst payload = item.body || {};\nconst rawBody = JSON.stringify(payload);\n\nlet status = 401;\nlet reason = 'Unauthorized';\n\nif (secret && timestamp && signature) {\n  const fresh = Math.abs(Math.floor(Date.now() / 1000) - parseInt(timestamp, 10)) <= 300;\n  if (!fresh) {\n    reason = 'Stale timestamp';\n  } else {\n    const expected = 'sha256=' + crypto.createHmac('sha256', secret)\n      .update(timestamp + '.' + rawBody).digest('hex');\n    if (expected.length === signature.length) {\n      let diff = 0;\n      for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);\n      if (diff === 0) { status = 200; reason = 'ok'; }\n      else reason = 'Signature mismatch';\n    } else {\n      reason = 'Signature mismatch';\n    }\n  }\n}\n\nif (status === 200) {\n  const e = payload;\n  let summary = `event=${e.event}`;\n  if (e.event === 'request.created') summary = `Notify owner ${e.ownerEmail}: ${e.borrowerEmail} requested \"${e.toolName}\"`;\n  else if (e.event === 'request.approved') summary = `Notify borrower ${e.borrowerEmail}: \"${e.toolName}\" approved`;\n  else if (e.event === 'request.declined') summary = `Notify borrower ${e.borrowerEmail}: \"${e.toolName}\" declined`;\n  // TODO: replace with a real Email/Slack/Discord node (minimal fields only).\n  console.log(summary);\n}\n\nreturn [{ json: { status, reason } }];"
+      }
+    },
+    {
+      "id": "respond",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [520, 300],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: $json.status === 200, reason: $json.reason } }}",
+        "options": { "responseCode": "={{ $json.status }}" }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{ "node": "Verify & notify", "type": "main", "index": 0 }]]
+    },
+    "Verify & notify": {
+      "main": [[{ "node": "Respond", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "tags": [{ "name": "shareshed" }],
+  "active": false
+}
