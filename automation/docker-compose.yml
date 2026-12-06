@@ -1,0 +1,24 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file:
+      - .env
+    environment:
+      # Public URL the tunnel exposes; n8n uses it to build webhook URLs.
+      - WEBHOOK_URL=${SHARESHED_N8N_BASE_URL}
+      # One proxy hop (Cloudflare Tunnel) in front of n8n.
+      - N8N_PROXY_HOPS=1
+      - GENERIC_TIMEZONE=Asia/Jakarta
+      - N8N_METRICS=false
+      # Allow $env access inside Code nodes (self-hosted; required by the workflows).
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # Allow require('crypto') inside Code nodes for HMAC signing/verification.
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:

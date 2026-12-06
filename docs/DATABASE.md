@@ -95,7 +95,10 @@ Indexes: `by_loan` (loanId, createdAt).
 
 Indexes: `by_actor` (actorId), `by_entity` (entity, entityId).
 
-## 3. DynamoDB Table
+## 3. DynamoDB Table (Phase 2 — AWS layer)
+
+**Not yet provisioned.** Idempotency for reminders is handled by
+`loans.lastReminderAt` (a Convex field) during Phase 1. When DynamoDB is added:
 
 `shareshed_activity` (on-demand billing):
 

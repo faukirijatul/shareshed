@@ -39,15 +39,38 @@ and errors appear in Sentry.
 - [x] Enforce all of the above in Convex functions, not only in the UI.
 
 ### 2.4 Automation
-- [ ] n8n workflow: request notification on create/status change (Convex calls a webhook).
-- [ ] n8n workflow: daily overdue reminders from a Convex HTTP endpoint, with write-back.
-- [ ] HMAC-sign webhook payloads and verify on receipt.
-- [ ] Idempotent write-backs so retries do not duplicate records.
-- [ ] Retries and an error workflow so failures are visible.
+- [x] n8n workflow: request notification on create/status change (Convex calls a webhook).
+- [x] n8n workflow: daily overdue reminders from a Convex HTTP endpoint, with write-back.
+- [x] HMAC-sign webhook payloads and verify on receipt.
+- [x] Idempotent write-backs so retries do not duplicate records.
+- [x] Retries and an error workflow so failures are visible.
+
+**Process (full guide in [AUTOMATION.md](./docs/AUTOMATION.md) §6):**
+
+1. Set the Convex deployment env vars: `SHARESHED_WEBHOOK_SECRET` and
+   `SHARESHED_N8N_BASE_URL` (`npx convex env set ...`).
+2. Run n8n from `automation/docker-compose.yml` and expose it over HTTPS —
+   Cloudflare Tunnel for local development, or an Oracle/GCP Always-Free VM for
+   an always-on host.
+3. Import the three JSON files from `automation/workflows/` into n8n and activate
+   them. The compose file already sets `NODE_FUNCTION_ALLOW_BUILTIN=crypto` and
+   `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` (both required by the Code nodes).
+4. Verify the webhook contract (HMAC + freshness):
+   - valid signature → `200 {"ok":true}`
+   - bad signature → `401 Signature mismatch`
+   - stale timestamp → `401 Stale timestamp`
+5. Verify overdue reminders by running the schedule workflow: it signs a `GET`
+   to `/automation/overdueLoans`, signs a `POST` per loan to
+   `/automation/recordReminder`, and the write-back is idempotent per day.
+6. Verify visibility: the Error handler workflow records any failure (it caught
+   the pre-fix crypto error during the first run, proving the path works).
+
+**Verified end to end** on the dev deployment: valid/invalid/stale webhooks and
+both workflows (request notification and overdue reminders).
 
 ### 2.5 Deliverables
-- [ ] GitHub repository with source code.
-- [ ] Exported n8n workflow JSON files under `automation/`.
+- [x] GitHub repository with source code.
+- [x] Exported n8n workflow JSON files under `automation/`.
 - [ ] README covering setup, env vars, architecture, and security/data-minimization.
 - [ ] A short note on what would change for production.
 
