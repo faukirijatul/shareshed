@@ -1,0 +1,106 @@
+# Roadmap — ShareShed
+
+Version: 1.0 · Status: Draft
+
+This roadmap is written for a single developer. Each phase ends with a shippable
+increment. The first phase doubles as a take-home assignment deliverable.
+
+## 1. Phase 0 — Foundations
+
+- [ ] Create the repository and Next.js (App Router) + TypeScript + Tailwind scaffold.
+- [ ] Initialize Convex and commit the generated client.
+- [ ] Integrate Clerk and protect the authenticated area.
+- [ ] Add Zod validation helpers in `lib/`.
+- [ ] Add CI: lint, typecheck, and tests on every pull request.
+- [ ] Add Sentry to the frontend and to Convex actions.
+- [ ] Add `.env.example` and document every variable.
+
+**Done when:** a signed-in user can reach an empty protected page, CI is green,
+and errors appear in Sentry.
+
+## 2. Phase 1 — MVP (assignment deliverable)
+
+### 2.1 Public experience
+- [ ] Landing page with the tagline "Borrow what you need. Lend what you don't."
+- [ ] Read-only list of available tools (name and category only, no owner details).
+- [ ] "Sign in to lend or borrow" button wired to Clerk.
+
+### 2.2 Authenticated experience
+- [ ] List a tool: name, category, condition, short description.
+- [ ] Request to borrow a tool for a date range.
+- [ ] Approve or decline requests on your own tools.
+- [ ] Mark a loan as returned.
+- [ ] Views: all tools (filter by category), My listings, My requests, Incoming requests.
+
+### 2.3 Roles and rules
+- [ ] `admin`: remove any listing, view all loans, mark a lender as Trusted Lender.
+- [ ] `user`: create, edit, and delete only their own listings; act only on requests
+      involving their own tools or their own borrowing.
+- [ ] Enforce all of the above in Convex functions, not only in the UI.
+
+### 2.4 Automation
+- [ ] n8n workflow: request notification on create/status change (Convex calls a webhook).
+- [ ] n8n workflow: daily overdue reminders from a Convex HTTP endpoint, with write-back.
+- [ ] HMAC-sign webhook payloads and verify on receipt.
+- [ ] Idempotent write-backs so retries do not duplicate records.
+- [ ] Retries and an error workflow so failures are visible.
+
+### 2.5 Deliverables
+- [ ] GitHub repository with source code.
+- [ ] Exported n8n workflow JSON files under `automation/`.
+- [ ] README covering setup, env vars, architecture, and security/data-minimization.
+- [ ] A short note on what would change for production.
+
+**Done when:** all acceptance criteria in PRD.md section 7 pass, and the two
+workflows run end to end.
+
+## 3. Phase 2 — AWS layer (portfolio extension)
+
+- [ ] S3 bucket + CloudFront distribution for tool images.
+- [ ] Lambda + API Gateway (HTTP API) for the AI-assist endpoint.
+- [ ] AWS Bedrock (Nova Micro/Lite) with input validation, timeouts, and logging.
+- [ ] DynamoDB table for automation activity and idempotency keys.
+- [ ] Secrets in SSM Parameter Store (never in code).
+- [ ] Terraform for every resource above; `terraform plan` in CI.
+- [ ] CloudWatch log groups and a budget alert.
+
+**Done when:** images are served from CloudFront, the AI endpoint returns a
+guarded suggestion, and `terraform apply` provisions everything from scratch.
+
+## 4. Phase 3 — Polish and portfolio
+
+- [ ] Apply DESIGN_SYSTEM.md consistently.
+- [ ] Show recent automation activity on each loan ("Reminder sent 2 days ago").
+- [ ] Data export and deletion path for users (see SECURITY.md §7).
+- [ ] Write the case study: problem, architecture, security decisions, outcome.
+- [ ] Deploy production and add the project to fauki.com.
+
+## 5. Phase 4 — Stretch
+
+- [ ] Cognito as an alternative admin auth to demonstrate AWS auth.
+- [ ] Datadog dashboards (job lists it as a plus).
+- [ ] Trusted Lender badge and its effect on request ranking.
+
+## 6. Cost Discipline
+
+| Resource | Plan | Expected cost |
+|---|---|---|
+| Frontend hosting | Vercel Hobby | $0 |
+| Convex | Free tier | $0 |
+| Clerk | Free tier | $0 |
+| n8n | Oracle Cloud Always Free VM | $0 |
+| Sentry | Free tier | $0 |
+| AWS (S3, CloudFront, Lambda, API Gateway, DynamoDB, SSM, CloudWatch) | Free tier | $0* |
+| Bedrock | Nova Micro/Lite | Cents |
+| Domain | `shareshed.fauki.com` | $0 |
+
+\* Verify the AWS free-tier window (some services are 12 months from account creation).
+Never provision a NAT Gateway or an RDS instance for this project.
+
+## 7. Definition of Done (per feature)
+
+1. Code merged with review.
+2. Validation on the server (Convex function or Lambda), not only the client.
+3. Tests for the happy path and one failure path.
+4. Documented in the relevant doc.
+5. No new errors in Sentry for 24 hours after deploy.
