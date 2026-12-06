@@ -1,23 +1,22 @@
 "use client";
 
-import { useConvexAuth, useMutation } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 
 import { api } from "@/convex/_generated/api";
 
+import { AdminPanel } from "./admin-panel";
 import { AllTools } from "./all-tools";
 import { IncomingRequests } from "./incoming-requests";
 import { MyListings } from "./my-listings";
 import { MyRequests } from "./my-requests";
 
-const TABS = [
+const BASE_TABS = [
   "All tools",
   "My listings",
   "My requests",
   "Incoming requests",
-] as const;
-
-type Tab = (typeof TABS)[number];
+];
 
 export function Dashboard() {
   if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
@@ -33,8 +32,9 @@ export function Dashboard() {
 function DashboardInner() {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const getOrCreate = useMutation(api.users.getOrCreate);
+  const me = useQuery(api.users.current);
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState<Tab>("All tools");
+  const [tab, setTab] = useState("All tools");
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -57,10 +57,12 @@ function DashboardInner() {
     return <p className="text-muted">Loading your shed…</p>;
   }
 
+  const tabs = me?.role === "admin" ? [...BASE_TABS, "Admin"] : BASE_TABS;
+
   return (
     <div>
       <div className="mb-6 flex flex-wrap gap-2">
-        {TABS.map((item) => (
+        {tabs.map((item) => (
           <button
             key={item}
             type="button"
@@ -80,6 +82,7 @@ function DashboardInner() {
       {tab === "My listings" && <MyListings />}
       {tab === "My requests" && <MyRequests />}
       {tab === "Incoming requests" && <IncomingRequests />}
+      {tab === "Admin" && <AdminPanel />}
     </div>
   );
 }
