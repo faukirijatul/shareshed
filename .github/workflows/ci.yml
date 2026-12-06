@@ -7,6 +7,7 @@ on:
 
 jobs:
   quality:
+    name: Lint, typecheck, and test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
