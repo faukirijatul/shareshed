@@ -26,11 +26,11 @@ and errors appear in Sentry.
 - [x] "Sign in to lend or borrow" button wired to Clerk.
 
 ### 2.2 Authenticated experience
-- [ ] List a tool: name, category, condition, short description.
-- [ ] Request to borrow a tool for a date range.
-- [ ] Approve or decline requests on your own tools.
-- [ ] Mark a loan as returned.
-- [ ] Views: all tools (filter by category), My listings, My requests, Incoming requests.
+- [x] List a tool: name, category, condition, short description.
+- [x] Request to borrow a tool for a date range.
+- [x] Approve or decline requests on your own tools.
+- [x] Mark a loan as returned.
+- [x] Views: all tools (filter by category), My listings, My requests, Incoming requests.
 
 ### 2.3 Roles and rules
 - [ ] `admin`: remove any listing, view all loans, mark a lender as Trusted Lender.

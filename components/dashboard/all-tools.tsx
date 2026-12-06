@@ -1,0 +1,59 @@
+"use client";
+
+import { useQuery } from "convex/react";
+import { useState } from "react";
+
+import { api } from "@/convex/_generated/api";
+import { TOOL_CATEGORIES } from "@/convex/constants";
+
+import { RequestForm } from "./request-form";
+
+export function AllTools() {
+  const [category, setCategory] = useState("");
+  const tools = useQuery(api.tools.listAll, category ? { category } : {});
+
+  return (
+    <div>
+      <label className="mb-4 flex items-center gap-2 text-sm">
+        <span className="text-muted">Category</span>
+        <select
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+          className="border-border rounded-md border px-2 py-1"
+        >
+          <option value="">All</option>
+          {TOOL_CATEGORIES.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {tools === undefined ? (
+        <p className="text-muted">Loading…</p>
+      ) : tools.length === 0 ? (
+        <p className="text-muted">No tools yet.</p>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {tools.map((tool) => (
+            <li
+              key={tool._id}
+              className="border-border bg-surface rounded-md border p-4"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-medium">{tool.name}</span>
+                <span className="text-muted text-xs">{tool.status}</span>
+              </div>
+              <p className="text-muted mt-1 text-sm">
+                {tool.category} · {tool.condition}
+              </p>
+              <p className="mt-2 text-sm">{tool.description}</p>
+              {tool.status === "available" && <RequestForm toolId={tool._id} />}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

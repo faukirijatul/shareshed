@@ -61,13 +61,14 @@ Indexes: `by_owner_status` (ownerId, status), `by_borrower` (borrowerId),
 | `toolId` | Id<tools> | |
 | `borrowerId` | Id<users> | |
 | `ownerId` | Id<users> | |
+| `startDate` | number | Epoch ms |
 | `dueDate` | number | Epoch ms |
 | `status` | `"scheduled" \| "active" \| "overdue" \| "returned"` | |
 | `returnedAt` | number? | |
 | `lastReminderAt` | number? | Set by the overdue workflow |
 
-Indexes: `by_owner` (ownerId), `by_borrower` (borrowerId), `by_status_due`
-(status, dueDate).
+Indexes: `by_owner` (ownerId), `by_borrower` (borrowerId), `by_tool` (toolId),
+`by_request` (requestId), `by_status_due` (status, dueDate).
 
 ### 2.5 loanActivity
 | Field | Type | Notes |
