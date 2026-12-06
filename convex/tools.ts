@@ -6,6 +6,36 @@ import { requireIdentity, requireUser, writeAudit } from "./lib";
 
 const DEFAULT_LIMIT = 12;
 
+type ToolInput = {
+  name: string;
+  category: string;
+  condition: string;
+  description: string;
+};
+
+function validateToolInput(args: ToolInput) {
+  const name = args.name.trim();
+  const description = args.description.trim();
+
+  if (name.length < LIMITS.toolName.min || name.length > LIMITS.toolName.max) {
+    throw new Error("Name must be 2–80 characters");
+  }
+  if (
+    description.length < LIMITS.toolDescription.min ||
+    description.length > LIMITS.toolDescription.max
+  ) {
+    throw new Error("Description must be 1–500 characters");
+  }
+  if (!isToolCategory(args.category)) {
+    throw new Error("Invalid category");
+  }
+  if (!isToolCondition(args.condition)) {
+    throw new Error("Invalid condition");
+  }
+
+  return { name, description };
+}
+
 /**
  * Public, read-only list of available tools. Returns only the fields the
  * landing page needs (name and category) — never owner details.
@@ -46,15 +76,21 @@ export const listAll = query({
 
     const tools = await query.order("desc").take(LIMITS.listPage);
 
-    return tools.map((tool) => ({
-      _id: tool._id,
-      name: tool.name,
-      category: tool.category,
-      condition: tool.condition,
-      description: tool.description,
-      status: tool.status,
-      ownerId: tool.ownerId,
-    }));
+    return await Promise.all(
+      tools.map(async (tool) => {
+        const owner = await ctx.db.get(tool.ownerId);
+        return {
+          _id: tool._id,
+          name: tool.name,
+          category: tool.category,
+          condition: tool.condition,
+          description: tool.description,
+          status: tool.status,
+          ownerId: tool.ownerId,
+          ownerTrusted: owner?.trustedLender ?? false,
+        };
+      }),
+    );
   },
 });
 
@@ -81,28 +117,7 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
-
-    const name = args.name.trim();
-    const description = args.description.trim();
-
-    if (
-      name.length < LIMITS.toolName.min ||
-      name.length > LIMITS.toolName.max
-    ) {
-      throw new Error("Name must be 2–80 characters");
-    }
-    if (
-      description.length < LIMITS.toolDescription.min ||
-      description.length > LIMITS.toolDescription.max
-    ) {
-      throw new Error("Description must be 1–500 characters");
-    }
-    if (!isToolCategory(args.category)) {
-      throw new Error("Invalid category");
-    }
-    if (!isToolCondition(args.condition)) {
-      throw new Error("Invalid condition");
-    }
+    const { name, description } = validateToolInput(args);
 
     const toolId = await ctx.db.insert("tools", {
       ownerId: user._id,
@@ -116,5 +131,69 @@ export const create = mutation({
 
     await writeAudit(ctx, user._id, "tool.create", "tools", toolId);
     return toolId;
+  },
+});
+
+/** Edit one of your own listings. */
+export const update = mutation({
+  args: {
+    toolId: v.id("tools"),
+    name: v.string(),
+    category: v.string(),
+    condition: v.string(),
+    description: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    const tool = await ctx.db.get(args.toolId);
+    if (!tool) {
+      throw new Error("Tool not found");
+    }
+    if (tool.ownerId !== user._id) {
+      throw new Error("You can only edit your own tools");
+    }
+
+    const { name, description } = validateToolInput(args);
+    await ctx.db.patch(tool._id, {
+      name,
+      category: args.category,
+      condition: args.condition,
+      description,
+    });
+    await writeAudit(ctx, user._id, "tool.update", "tools", tool._id);
+  },
+});
+
+/** Delete one of your own listings. Refuses while a loan is open. */
+export const remove = mutation({
+  args: { toolId: v.id("tools") },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    const tool = await ctx.db.get(args.toolId);
+    if (!tool) {
+      throw new Error("Tool not found");
+    }
+    if (tool.ownerId !== user._id) {
+      throw new Error("You can only delete your own tools");
+    }
+
+    const loans = await ctx.db
+      .query("loans")
+      .withIndex("by_tool", (q) => q.eq("toolId", args.toolId))
+      .take(LIMITS.listPage);
+    if (loans.some((loan) => loan.status !== "returned")) {
+      throw new Error("This tool has an open loan");
+    }
+
+    const requests = await ctx.db
+      .query("borrowRequests")
+      .withIndex("by_tool", (q) => q.eq("toolId", args.toolId))
+      .take(LIMITS.listPage);
+    for (const request of requests) {
+      await ctx.db.delete(request._id);
+    }
+
+    await ctx.db.delete(tool._id);
+    await writeAudit(ctx, user._id, "tool.remove", "tools", tool._id);
   },
 });
