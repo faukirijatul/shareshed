@@ -7,13 +7,13 @@ increment. The first phase doubles as a take-home assignment deliverable.
 
 ## 1. Phase 0 — Foundations
 
-- [ ] Create the repository and Next.js (App Router) + TypeScript + Tailwind scaffold.
-- [ ] Initialize Convex and commit the generated client.
-- [ ] Integrate Clerk and protect the authenticated area.
-- [ ] Add Zod validation helpers in `lib/`.
-- [ ] Add CI: lint, typecheck, and tests on every pull request.
-- [ ] Add Sentry to the frontend and to Convex actions.
-- [ ] Add `.env.example` and document every variable.
+- [x] Create the repository and Next.js (App Router) + TypeScript + Tailwind scaffold.
+- [x] Initialize Convex and commit the generated client.
+- [x] Integrate Clerk and protect the authenticated area.
+- [x] Add Zod validation helpers in `lib/`.
+- [x] Add CI: lint, typecheck, and tests on every pull request.
+- [x] Add Sentry to the frontend and to Convex actions.
+- [x] Add `.env.example` and document every variable.
 
 **Done when:** a signed-in user can reach an empty protected page, CI is green,
 and errors appear in Sentry.
@@ -21,9 +21,9 @@ and errors appear in Sentry.
 ## 2. Phase 1 — MVP (assignment deliverable)
 
 ### 2.1 Public experience
-- [ ] Landing page with the tagline "Borrow what you need. Lend what you don't."
-- [ ] Read-only list of available tools (name and category only, no owner details).
-- [ ] "Sign in to lend or borrow" button wired to Clerk.
+- [x] Landing page with the tagline "Borrow what you need. Lend what you don't."
+- [x] Read-only list of available tools (name and category only, no owner details).
+- [x] "Sign in to lend or borrow" button wired to Clerk.
 
 ### 2.2 Authenticated experience
 - [ ] List a tool: name, category, condition, short description.
