@@ -18,38 +18,47 @@ endpoint, and the n8n webhook contract.
 ## 3. Convex Queries
 
 | Function | Args | Returns | Auth |
-|---|---|---|---|
-| `tools.listPublic` | `{ category? }` | name, category only | none |
-| `tools.listAvailable` | `{ category? }` | tools with status | signed-in |
-| `tools.myListings` | `{}` | own tools | signed-in |
-| `requests.myRequests` | `{}` | own borrow requests | signed-in |
-| `requests.incoming` | `{}` | requests on own tools | signed-in |
-| `loans.listActive` | `{}` | own/related loans | signed-in |
-| `loans.listAll` | `{}` | all loans | admin |
-| `activity.byLoan` | `{ loanId }` | recent activity | owner/borrower/admin |
+|---|---|---|---|---|
+| `tools.listAvailable` | `{ limit? }` | name, category only | none |
+| `tools.listAll` | `{ category? }` | tools with status + ownerTrusted | signed-in |
+| `tools.listMine` | `{}` | own tools | signed-in |
+| `users.current` | `{}` | current user or null | signed-in |
+| `requests.listMine` | `{}` | own borrow requests | signed-in |
+| `requests.listIncoming` | `{}` | requests on own tools | signed-in |
+| `loans.listMine` | `{}` | own loans as borrower | signed-in |
+| `loans.listIncoming` | `{}` | loans on own tools | signed-in |
+| `admin.listUsers` | `{}` | all users | admin |
+| `admin.listLoans` | `{}` | all loans | admin |
 
 ## 4. Convex Mutations
 
 | Function | Args | Rules |
 |---|---|---|
+| `users.getOrCreate` | `{}` | signed-in; provisions user document |
 | `tools.create` | name, category, condition, description | signed-in |
-| `tools.update` | toolId, fields | owner only |
+| `tools.update` | toolId, name, category, condition, description | owner only |
 | `tools.remove` | toolId | owner or admin |
 | `requests.create` | toolId, startDate, endDate | signed-in; no overlap |
-| `requests.decide` | requestId, decision | owner only; pending only |
+| `requests.approve` | requestId | owner only; pending only |
+| `requests.decline` | requestId | owner only; pending only |
 | `loans.markReturned` | loanId | owner or borrower |
-| `admin.trustLender` | userId, value | admin only |
+| `admin.setTrustedLender` | userId, trusted | admin only |
+| `admin.removeTool` | toolId | admin only |
 
-Each mutation writes an `auditLogs` entry and, where relevant, calls
-`notifyWorkflow`.
+Each mutation writes an `auditLogs` entry. Mutations on `requests.create`,
+`requests.approve`, and `requests.decline` also schedule a notification via
+`notify.handleEvent` (internalMutation → n8n webhook).
 
-## 5. Convex Actions / HTTP Actions
+## 5. Convex HTTP Actions
 
-| Function | Type | Purpose |
+| Endpoint | Method | Purpose |
 |---|---|---|
-| `notifyWorkflow` | action | Sign and POST to the n8n request-notification webhook |
-| `automation.overdueLoans` | HTTP action (GET) | Return overdue loans (batched); requires HMAC signature |
-| `automation.recordReminder` | HTTP action (POST) | Idempotent write-back of reminder status |
+| `/automation/overdueLoans` | GET | Return overdue loans (batched); requires HMAC signature |
+| `/automation/recordReminder` | POST | Idempotent write-back of reminder status |
+
+Both endpoints verify the HMAC signature in the HTTP handler and then delegate
+to internal queries/mutations (`automation.listOverdueLoans`,
+`automation.recordReminder`).
 
 ### 5.1 `GET /automation/overdueLoans`
 - Auth: HMAC signature headers `x-shareshed-timestamp` and
@@ -63,8 +72,9 @@ Each mutation writes an `auditLogs` entry and, where relevant, calls
 ### 5.2 `POST /automation/recordReminder`
 - Body: `{ loanId, sentAt, idempotencyKey }`.
 - Verifies the HMAC signature (canonical formula in AUTOMATION.md §4, over the
-  exact request body bytes), then writes to `loanActivity` and DynamoDB with
-  the idempotency key. Repeating the same call has no additional effect.
+  exact request body bytes), then writes to `loanActivity` and updates
+  `loans.lastReminderAt`. If the loan already has a `lastReminderAt` for today,
+  the write is skipped (idempotent).
 
 ## 6. n8n Webhook Contract
 
