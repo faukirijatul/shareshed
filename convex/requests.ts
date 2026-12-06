@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { LIMITS } from "./constants";
 import { requireUser, writeAudit } from "./lib";
 
@@ -104,6 +105,22 @@ export const create = mutation({
       "borrowRequests",
       requestId,
     );
+    try {
+      const owner = await ctx.db.get(tool.ownerId);
+      if (owner) {
+        await ctx.scheduler.runAfter(0, internal.notify.handleEvent, {
+          event: "request.created",
+          requestId,
+          toolName: tool.name,
+          ownerEmail: owner.email,
+          borrowerEmail: user.email,
+          startDate: args.startDate,
+          endDate: args.endDate,
+        });
+      }
+    } catch {
+      // Non-critical
+    }
     return requestId;
   },
 });
@@ -155,6 +172,23 @@ export const approve = mutation({
       "borrowRequests",
       request._id,
     );
+    try {
+      const tool = await ctx.db.get(request.toolId);
+      const borrower = await ctx.db.get(request.borrowerId);
+      if (tool && borrower) {
+        await ctx.scheduler.runAfter(0, internal.notify.handleEvent, {
+          event: "request.approved",
+          requestId: request._id,
+          toolName: tool.name,
+          ownerEmail: user.email,
+          borrowerEmail: borrower.email,
+          startDate: request.startDate,
+          endDate: request.endDate,
+        });
+      }
+    } catch {
+      // Non-critical
+    }
     return loanId;
   },
 });
@@ -187,6 +221,23 @@ export const decline = mutation({
       "borrowRequests",
       request._id,
     );
+    try {
+      const tool = await ctx.db.get(request.toolId);
+      const borrower = await ctx.db.get(request.borrowerId);
+      if (tool && borrower) {
+        await ctx.scheduler.runAfter(0, internal.notify.handleEvent, {
+          event: "request.declined",
+          requestId: request._id,
+          toolName: tool.name,
+          ownerEmail: user.email,
+          borrowerEmail: borrower.email,
+          startDate: request.startDate,
+          endDate: request.endDate,
+        });
+      }
+    } catch {
+      // Non-critical
+    }
   },
 });
 
