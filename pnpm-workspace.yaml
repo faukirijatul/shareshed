@@ -1,0 +1,8 @@
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+
+# Force a patched ws (GHSA-37g9-w4hg-h9qr) pulled in transitively by convex.
+overrides:
+  "ws@>=8.0.0 <8.23.0": "^8.23.1"
