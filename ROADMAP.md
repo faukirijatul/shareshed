@@ -71,8 +71,8 @@ both workflows (request notification and overdue reminders).
 ### 2.5 Deliverables
 - [x] GitHub repository with source code.
 - [x] Exported n8n workflow JSON files under `automation/`.
-- [ ] README covering setup, env vars, architecture, and security/data-minimization.
-- [ ] A short note on what would change for production.
+- [x] README covering setup, env vars, architecture, and security/data-minimization.
+- [x] A short note on what would change for production.
 
 **Done when:** all acceptance criteria in PRD.md section 7 pass, and the two
 workflows run end to end.
