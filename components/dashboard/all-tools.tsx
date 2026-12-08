@@ -6,6 +6,7 @@ import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { TOOL_CATEGORIES } from "@/convex/constants";
 
+import { imageUrl } from "./format";
 import { RequestForm } from "./request-form";
 
 export function AllTools() {
@@ -54,6 +55,14 @@ export function AllTools() {
                 )}
               </p>
               <p className="mt-2 text-sm">{tool.description}</p>
+              {imageUrl(tool.imageKey) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={imageUrl(tool.imageKey) ?? ""}
+                  alt={tool.name}
+                  className="border-border mt-2 h-32 w-full rounded-md border object-cover"
+                />
+              )}
               {tool.status === "available" && <RequestForm toolId={tool._id} />}
             </li>
           ))}

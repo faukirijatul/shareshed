@@ -125,6 +125,27 @@ Then, in Convex: `npx convex env set SHARESHED_N8N_BASE_URL <tunnel-url>` and
 workflows from `automation/workflows/` into n8n and activate them. The full
 guide is in [docs/AUTOMATION.md](./docs/AUTOMATION.md) §6.
 
+### 8. AWS layer (optional)
+
+Adds S3 + CloudFront (tool images), a Lambda + HTTP API (AI assist, image
+presign, activity), DynamoDB, SSM, and CloudWatch, all via Terraform.
+
+```bash
+pnpm build:lambda                       # bundle the Lambda (required before apply)
+cd infra
+cp terraform.tfvars.example terraform.tfvars   # set budget_email and CORS origins
+terraform init && terraform plan && terraform apply
+
+# Wire the outputs into Convex and the frontend
+npx convex env set SHARESHED_LAMBDA_SECRET "$(terraform output -raw lambda_hmac_secret)"
+npx convex env set SHARESHED_AWS_API_URL "$(terraform output -raw api_endpoint)"
+```
+
+Then set `NEXT_PUBLIC_AWS_ENABLED=true` and
+`NEXT_PUBLIC_CLOUDFRONT_DOMAIN=<cloudfront_domain>` in `.env.local`. Full guide:
+[infra/README.md](./infra/README.md). Everything stays on the AWS free tier;
+never provision a NAT Gateway or RDS.
+
 ## Environment Variables
 
 Variables live in three places. Group them correctly — a value in the wrong
@@ -142,6 +163,8 @@ place silently disables the feature.
 | `CONVEX_DEPLOYMENT` | yes (dev) | written by `npx convex dev` |
 | `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_DSN` | no | Sentry DSN (usually the same) |
 | `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | no | source-map upload only |
+| `NEXT_PUBLIC_AWS_ENABLED` | no | `"true"` shows the AI-assist and image-upload UI |
+| `NEXT_PUBLIC_CLOUDFRONT_DOMAIN` | no | CloudFront domain for tool images |
 
 ### Convex deployment (`npx convex env set KEY VALUE`)
 
@@ -151,6 +174,8 @@ place silently disables the feature.
 | `ADMIN_EMAILS` | no | comma-separated emails granted the `admin` role on first sign-in |
 | `SHARESHED_WEBHOOK_SECRET` | automation | shared HMAC secret (must match n8n) |
 | `SHARESHED_N8N_BASE_URL` | automation | public HTTPS URL of the n8n host |
+| `SHARESHED_LAMBDA_SECRET` | AWS | shared HMAC secret for the Lambda (from `terraform output`) |
+| `SHARESHED_AWS_API_URL` | AWS | HTTP API base URL (from `terraform output`) |
 
 ### `automation/.env` (the n8n host)
 
@@ -214,6 +239,8 @@ Full model, OWASP Top 10 mapping, and privacy rules: [docs/SECURITY.md](./docs/S
 | `pnpm test` | Vitest (run once) |
 | `pnpm format` / `pnpm format:check` | Prettier write / check |
 | `pnpm convex:dev` / `pnpm convex:deploy` | Convex dev / deploy |
+| `pnpm build:lambda` | Bundle the AWS Lambda with esbuild (`aws/dist/`) |
+| `pnpm typecheck:lambda` | Typecheck the Lambda (`tsc -p aws/tsconfig.json`) |
 
 CI runs `lint`, `typecheck`, `test`, and `pnpm audit` on every pull request;
 that check is required before merge.
@@ -227,10 +254,10 @@ shareshed/
 ├── convex/              # Convex schema, queries, mutations, actions, HTTP actions, crons
 ├── lib/                 # helpers, clients, validation (Zod)
 ├── automation/          # n8n workflow JSON exports + docker-compose
+├── aws/                 # Lambda functions (AI assist, image presign, activity)
+├── infra/               # Terraform for the AWS layer
 ├── docs/                # this documentation
-├── public/              # static assets
-├── aws/                 # (Phase 2) Lambda functions and shared AWS code
-└── infra/               # (Phase 2) Terraform for AWS resources
+└── public/              # static assets
 ```
 
 ## Environments

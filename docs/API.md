@@ -95,16 +95,36 @@ only the relevant recipient with the minimal fields it needs.
 The scheduled workflow calls `GET /automation/overdueLoans`, sends reminders, and
 posts results to `POST /automation/recordReminder`.
 
-## 7. Lambda Endpoints
+## 7. AWS Lambda Endpoints (Phase 2)
 
-| Method | Path | Purpose |
-|---|---|---|
-| `POST` | `/ai/assist` | Suggest a category and draft a description |
+The Lambda sits behind an API Gateway HTTP API and is called by Convex actions.
+Every route is HMAC-protected with the canonical formula (AUTOMATION.md §5),
+using `SHARESHED_LAMBDA_SECRET`, so the Lambda has no unauthenticated surface.
+Provisioned by Terraform under `infra/`; code under `aws/`.
 
-Request: `{ note: string }` (max 280 chars). Response:
-`{ category: string, description: string }`. Guardrails: length limit, timeout,
-output length cap, and logging without PII. Authenticated with a Clerk bearer
-token, verified server-side in the Lambda handler.
+| Method | Path | Purpose | Called by |
+|---|---|---|---|
+| `POST` | `/ai/assist` | Suggest a category and draft a description (Bedrock) | `aws.suggest` action |
+| `POST` | `/images/presign` | Presigned S3 PUT URL for a tool image | `aws.presignUpload` action |
+| `POST` | `/activity` | Idempotent automation activity write (DynamoDB) | n8n / Convex |
+
+### 7.1 `POST /ai/assist`
+- Request: `{ note: string }` (1–280 chars).
+- Response: `{ category: string, description: string }`.
+- Guardrails: length limit, 8s Bedrock client timeout, output capped at 300
+  characters, `category` validated against the app enum (falls back to `other`),
+  and logs contain sizes only (no PII).
+
+### 7.2 `POST /images/presign`
+- Request: `{ contentType: "image/jpeg" | "image/png" | "image/webp" }`.
+- Response: `{ uploadUrl: string, key: string, expiresIn: number }`.
+- The browser PUTs the file to `uploadUrl`, then stores `key` on the tool.
+  Images are served from `https://<cloudfront_domain>/<key>`.
+
+### 7.3 `POST /activity`
+- Request: `{ loanId, type, eventKey }`.
+- Writes to DynamoDB with `pk = LOAN#<loanId>`, `sk = <eventKey>`. A duplicate
+  write is rejected by the condition and reported, never duplicated (idempotent).
 
 ## 8. Error Handling
 
