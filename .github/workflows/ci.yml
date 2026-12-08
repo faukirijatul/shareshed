@@ -28,8 +28,52 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      - name: Typecheck Lambda
+        run: pnpm run typecheck:lambda
+
       - name: Test
         run: pnpm run test
 
       - name: Audit dependencies
         run: pnpm audit --audit-level=high
+
+  infra:
+    name: Terraform fmt and validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Format check
+        working-directory: infra
+        run: terraform fmt -check -recursive
+
+      - name: Init (no backend)
+        working-directory: infra
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        working-directory: infra
+        run: terraform validate
+
+      # `terraform plan` needs AWS credentials and the built Lambda bundle.
+      # Enable it by setting the repository variable TF_PLAN to "true" and
+      # adding AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY as repository secrets.
+      - name: Build Lambda bundle
+        if: ${{ vars.TF_PLAN == 'true' }}
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm build:lambda
+
+      - name: Plan
+        if: ${{ vars.TF_PLAN == 'true' }}
+        working-directory: infra
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ap-southeast-2
+        run: terraform plan -input=false -no-color

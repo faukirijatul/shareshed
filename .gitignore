@@ -41,6 +41,13 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# lambda build output + terraform
+/aws/dist/
+/infra/.build/
+/infra/.terraform/
+/infra/terraform.tfstate*
+/infra/terraform.tfvars
+
 # AI tooling (Convex skills installed via `npx convex ai-files install`)
 .claude/
 .agents/

@@ -97,10 +97,12 @@ Indexes: `by_actor` (actorId), `by_entity` (entity, entityId).
 
 ## 3. DynamoDB Table (Phase 2 — AWS layer)
 
-**Not yet provisioned.** Idempotency for reminders is handled by
-`loans.lastReminderAt` (a Convex field) during Phase 1. When DynamoDB is added:
+Provisioned by Terraform (`infra/dynamodb.tf`) as `<project>-<env>-activity`
+(on-demand billing). Written by the Lambda `POST /activity` endpoint
+(HMAC-protected; see API.md §7.3). Idempotency is by `pk` + `sk`: the item is
+rejected if it already exists, so retries never duplicate.
 
-`shareshed_activity` (on-demand billing):
+`shareshed_activity`:
 
 | Attribute | Type | Notes |
 |---|---|---|

@@ -4,3 +4,10 @@ pnpm-lock.yaml
 convex/_generated
 .claude
 *.md
+
+# generated / infra
+aws/dist
+infra/.terraform
+infra/.build
+*.tfstate*
+*.hcl

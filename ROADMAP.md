@@ -79,13 +79,30 @@ workflows run end to end.
 
 ## 3. Phase 2 — AWS layer (portfolio extension)
 
-- [ ] S3 bucket + CloudFront distribution for tool images.
-- [ ] Lambda + API Gateway (HTTP API) for the AI-assist endpoint.
-- [ ] AWS Bedrock (Nova Micro/Lite) with input validation, timeouts, and logging.
-- [ ] DynamoDB table for automation activity and idempotency keys.
-- [ ] Secrets in SSM Parameter Store (never in code).
-- [ ] Terraform for every resource above; `terraform plan` in CI.
-- [ ] CloudWatch log groups and a budget alert.
+- [x] S3 bucket + CloudFront distribution for tool images.
+- [x] Lambda + API Gateway (HTTP API) for the AI-assist endpoint.
+- [x] AWS Bedrock (Nova Micro/Lite) with input validation, timeouts, and logging.
+- [x] DynamoDB table for automation activity and idempotency keys.
+- [x] Secrets in SSM Parameter Store (never in code).
+- [x] Terraform for every resource above; `terraform plan` in CI.
+- [x] CloudWatch log groups and a budget alert.
+
+**Process (full guide in [infra/README.md](./infra/README.md)):**
+
+1. `pnpm build:lambda` — bundles the Lambda with esbuild into `aws/dist/`.
+2. `cd infra && cp terraform.tfvars.example terraform.tfvars` — set `budget_email`
+   and the CORS origins.
+3. `terraform init && terraform plan && terraform apply`.
+4. Wire the outputs into Convex (server-side HMAC):
+   `npx convex env set SHARESHED_LAMBDA_SECRET "$(terraform output -raw lambda_hmac_secret)"`
+   and `npx convex env set SHARESHED_AWS_API_URL "$(terraform output -raw api_endpoint)"`.
+5. Frontend flags (`.env.local`): `NEXT_PUBLIC_AWS_ENABLED=true` and
+   `NEXT_PUBLIC_CLOUDFRONT_DOMAIN=<cloudfront_domain>`.
+
+**Verified here:** `terraform init`/`validate`/`fmt -check`, `tsc` on the Lambda
+(`pnpm typecheck:lambda`), and the app typecheck/lint/test. `terraform apply`
+and enabling the Bedrock model run in the AWS account; CI validates always and
+runs `terraform plan` when the `TF_PLAN` repo variable and AWS secrets are set.
 
 **Done when:** images are served from CloudFront, the AI endpoint returns a
 guarded suggestion, and `terraform apply` provisions everything from scratch.

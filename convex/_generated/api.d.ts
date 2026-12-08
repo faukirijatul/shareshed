@@ -10,6 +10,7 @@
 
 import type * as admin from "../admin.js";
 import type * as automation from "../automation.js";
+import type * as aws from "../aws.js";
 import type * as constants from "../constants.js";
 import type * as crons from "../crons.js";
 import type * as crypto from "../crypto.js";
@@ -31,6 +32,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   automation: typeof automation;
+  aws: typeof aws;
   constants: typeof constants;
   crons: typeof crons;
   crypto: typeof crypto;
