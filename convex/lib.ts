@@ -1,8 +1,8 @@
 import type { Doc, Id } from "./_generated/dataModel";
-import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { ActionCtx, MutationCtx, QueryCtx } from "./_generated/server";
 
 /** Read the verified Clerk identity or throw. Never trust a client-sent id. */
-export async function requireIdentity(ctx: QueryCtx | MutationCtx) {
+export async function requireIdentity(ctx: QueryCtx | MutationCtx | ActionCtx) {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) {
     throw new Error("Not authenticated");

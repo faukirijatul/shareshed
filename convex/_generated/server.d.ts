@@ -32,6 +32,8 @@ type Env = {
   readonly CONVEX_SITE_URL: string;
   readonly ADMIN_EMAILS: string | undefined;
   readonly CLERK_JWT_ISSUER_DOMAIN: string;
+  readonly SHARESHED_AWS_API_URL: string | undefined;
+  readonly SHARESHED_LAMBDA_SECRET: string | undefined;
   readonly SHARESHED_N8N_BASE_URL: string | undefined;
   readonly SHARESHED_WEBHOOK_SECRET: string | undefined;
 };

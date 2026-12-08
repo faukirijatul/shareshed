@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and adjust. Do not commit terraform.tfvars.
+region               = "ap-southeast-2"
+project              = "shareshed"
+environment          = "dev"
+budget_email         = "you@example.com"
+monthly_budget_usd   = 5
+bedrock_model_id     = "amazon.nova-micro-v1:0"
+log_retention_days   = 14
+cors_allowed_origins = ["http://localhost:3000", "https://shareshed.fauki.com"]

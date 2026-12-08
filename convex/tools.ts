@@ -88,6 +88,7 @@ export const listAll = query({
           status: tool.status,
           ownerId: tool.ownerId,
           ownerTrusted: owner?.trustedLender ?? false,
+          imageKey: tool.imageKey ?? null,
         };
       }),
     );
@@ -114,6 +115,7 @@ export const create = mutation({
     category: v.string(),
     condition: v.string(),
     description: v.string(),
+    imageKey: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
@@ -126,6 +128,7 @@ export const create = mutation({
       condition: args.condition,
       description,
       status: "available",
+      imageKey: args.imageKey,
       createdAt: Date.now(),
     });
 
@@ -142,6 +145,7 @@ export const update = mutation({
     category: v.string(),
     condition: v.string(),
     description: v.string(),
+    imageKey: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
@@ -159,6 +163,7 @@ export const update = mutation({
       category: args.category,
       condition: args.condition,
       description,
+      ...(args.imageKey === undefined ? {} : { imageKey: args.imageKey }),
     });
     await writeAudit(ctx, user._id, "tool.update", "tools", tool._id);
   },
