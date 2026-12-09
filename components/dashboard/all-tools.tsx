@@ -8,6 +8,8 @@ import { TOOL_CATEGORIES } from "@/convex/constants";
 
 import { imageUrl } from "./format";
 import { RequestForm } from "./request-form";
+import { CategoryBadge } from "./category-badge";
+import { StatusPill } from "./status-pill";
 
 export function AllTools() {
   const [category, setCategory] = useState("");
@@ -44,10 +46,11 @@ export function AllTools() {
             >
               <div className="flex items-center justify-between">
                 <span className="font-medium">{tool.name}</span>
-                <span className="text-muted text-xs">{tool.status}</span>
+                <StatusPill status={tool.status} kind="tool" />
               </div>
               <p className="text-muted mt-1 text-sm">
-                {tool.category} · {tool.condition}
+                <CategoryBadge category={tool.category} />{" · "}
+                {tool.condition}
                 {tool.ownerTrusted && (
                   <span className="text-accent bg-accent/20 ml-2 rounded px-1.5 py-0.5 text-xs font-medium">
                     trusted lender
