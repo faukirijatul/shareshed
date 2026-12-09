@@ -4,6 +4,22 @@ import { mutation, query } from "./_generated/server";
 import { LIMITS } from "./constants";
 import { requireAdmin, writeAudit } from "./lib";
 
+type LoanWithActivity = {
+  _id: string;
+  toolName: string;
+  borrowerName: string;
+  ownerName: string;
+  startDate: number;
+  dueDate: number;
+  status: "scheduled" | "active" | "overdue" | "returned";
+  recentActivity: Array<{
+    type: string;
+    message: string;
+    actor: string;
+    createdAt: number;
+  }>;
+};
+
 /** All users, for the admin panel. */
 export const listUsers = query({
   args: {},
@@ -26,7 +42,7 @@ export const listUsers = query({
 /** All loans across the board, for the admin panel. */
 export const listLoans = query({
   args: {},
-  handler: async (ctx) => {
+  handler: async (ctx): Promise<LoanWithActivity[]> => {
     await requireAdmin(ctx);
     const loans = await ctx.db
       .query("loans")
@@ -37,6 +53,11 @@ export const listLoans = query({
         const tool = await ctx.db.get(loan.toolId);
         const borrower = await ctx.db.get(loan.borrowerId);
         const owner = await ctx.db.get(loan.ownerId);
+        const activity = await ctx.db
+          .query("loanActivity")
+          .withIndex("by_loan", (q) => q.eq("loanId", loan._id))
+          .order("desc")
+          .take(5);
         return {
           _id: loan._id,
           toolName: tool?.name ?? "Removed tool",
@@ -45,6 +66,12 @@ export const listLoans = query({
           startDate: loan.startDate,
           dueDate: loan.dueDate,
           status: loan.status,
+          recentActivity: activity.map((a) => ({
+            type: a.type,
+            message: a.message,
+            actor: a.actor,
+            createdAt: a.createdAt,
+          })),
         };
       }),
     );
