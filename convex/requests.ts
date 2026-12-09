@@ -31,7 +31,6 @@ async function assertNoOverlap(
   }
 }
 
-
 async function hydrate(ctx: QueryCtx, requests: Doc<"borrowRequests">[]) {
   return await Promise.all(
     requests.map(async (request) => {

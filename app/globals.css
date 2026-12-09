@@ -8,9 +8,16 @@
   --primary: #1f7a4d;
   --primary-foreground: #ffffff;
   --accent: #e8a33d;
+  /* Darkened accent for text on the amber tint (DESIGN_SYSTEM §2, 5.2:1). */
+  --accent-strong: #8c5b10;
   --danger: #b3261e;
   --success: #1f7a4d;
   --border: #e2e8e4;
+  /* Pill and badge fills (DESIGN_SYSTEM §2): every pairing below passes AA. */
+  --success-tint: #e7f4ec;
+  --accent-tint: #fdf1dc;
+  --muted-tint: #eef1ef;
+  --danger-tint: #fbe9e8;
 }
 
 @theme inline {
@@ -21,11 +28,21 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-border: var(--border);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-success-tint: var(--success-tint);
+  --color-accent-tint: var(--accent-tint);
+  --color-muted-tint: var(--muted-tint);
+  --color-danger-tint: var(--danger-tint);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+@theme {
+  /* Layout container from DESIGN_SYSTEM §4 — usable as max-w-layout. */
+  --container-layout: 1120px;
 }
 
 body {

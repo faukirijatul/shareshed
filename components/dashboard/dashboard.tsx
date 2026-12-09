@@ -3,6 +3,7 @@
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
 
 import { AdminPanel } from "./admin-panel";
@@ -61,20 +62,21 @@ function DashboardInner() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div
+        className="mb-6 flex flex-wrap gap-2"
+        role="group"
+        aria-label="Views"
+      >
         {tabs.map((item) => (
-          <button
+          <Button
             key={item}
-            type="button"
+            variant={item === tab ? "primary" : "secondary"}
+            size="md"
+            aria-pressed={item === tab}
             onClick={() => setTab(item)}
-            className={
-              item === tab
-                ? "bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium"
-                : "border-border hover:bg-surface rounded-md border px-3 py-1.5 text-sm font-medium"
-            }
           >
             {item}
-          </button>
+          </Button>
         ))}
       </div>
 

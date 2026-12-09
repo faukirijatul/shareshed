@@ -1,6 +1,9 @@
 import { fetchQuery } from "convex/nextjs";
 import { io } from "next/cache";
 
+import { CategoryBadge } from "@/components/dashboard/category-badge";
+import { cardClass } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { api } from "@/convex/_generated/api";
 
 async function loadAvailableTools() {
@@ -41,9 +44,7 @@ export async function AvailableTools() {
 
   if (tools.length === 0) {
     return (
-      <p className="text-muted">
-        No tools listed yet. Sign in to add the first one.
-      </p>
+      <EmptyState message="No tools listed yet. Sign in to add the first one." />
     );
   }
 
@@ -52,10 +53,10 @@ export async function AvailableTools() {
       {tools.map((tool) => (
         <li
           key={tool._id}
-          className="border-border bg-surface flex items-center justify-between rounded-md border px-4 py-3"
+          className={`${cardClass} flex items-center justify-between gap-3`}
         >
-          <span className="font-medium">{tool.name}</span>
-          <span className="text-muted text-sm">{tool.category}</span>
+          <span className="font-semibold">{tool.name}</span>
+          <CategoryBadge category={tool.category} />
         </li>
       ))}
     </ul>

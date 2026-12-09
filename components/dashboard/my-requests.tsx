@@ -2,11 +2,12 @@
 
 import { useMutation, useQuery } from "convex/react";
 
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { api } from "@/convex/_generated/api";
 
 import { formatRange } from "./format";
-import { LoanActivity } from "./loan-activity";
-import { StatusPill } from "./status-pill";
+import { RequestRow } from "./request-row";
 
 export function MyRequests() {
   const requests = useQuery(api.requests.listMine);
@@ -16,7 +17,9 @@ export function MyRequests() {
     return <p className="text-muted">Loading…</p>;
   }
   if (requests.length === 0) {
-    return <p className="text-muted">No requests yet.</p>;
+    return (
+      <EmptyState message="No requests yet. Open “All tools” and send your first request." />
+    );
   }
 
   return (
@@ -24,35 +27,22 @@ export function MyRequests() {
       {requests.map((request) => {
         const loan = request.loan;
         return (
-          <li
+          <RequestRow
             key={request._id}
-            className="border-border bg-surface rounded-md border p-4"
+            toolName={request.toolName}
+            status={request.status}
+            detail={formatRange(request.startDate, request.endDate)}
+            loan={loan}
           >
-            <div className="flex items-center justify-between">
-              <span className="font-medium">{request.toolName}</span>
-              <StatusPill status={request.status} kind="request" />
-            </div>
-            <p className="text-muted mt-1 text-sm">
-              {formatRange(request.startDate, request.endDate)}
-            </p>
-            {loan && (
-              <>
-                <p className="text-muted mt-1 text-xs">
-                  Loan: <StatusPill status={loan.status} kind="loan" />
-                </p>
-                <LoanActivity activity={loan.recentActivity ?? []} />
-              </>
-            )}
             {loan && loan.status !== "returned" && (
-              <button
-                type="button"
+              <Button
                 onClick={() => markReturned({ loanId: loan._id })}
-                className="border-border mt-2 rounded-md border px-3 py-1 text-sm"
+                variant="secondary"
               >
                 Mark returned
-              </button>
+              </Button>
             )}
-          </li>
+          </RequestRow>
         );
       })}
     </ul>
