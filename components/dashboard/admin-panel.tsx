@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
 import { formatRange } from "./format";
+import { LoanActivity } from "./loan-activity";
 
 export function AdminPanel() {
   const tools = useQuery(api.tools.listAll, {});
@@ -104,6 +105,7 @@ export function AdminPanel() {
                   {loan.borrowerName} → {loan.ownerName} ·{" "}
                   {formatRange(loan.startDate, loan.dueDate)}
                 </p>
+                <LoanActivity activity={loan.recentActivity ?? []} />
               </li>
             ))}
           </ul>

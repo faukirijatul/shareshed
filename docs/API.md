@@ -27,6 +27,7 @@ endpoint, and the n8n webhook contract.
 | `requests.listIncoming` | `{}` | requests on own tools | signed-in |
 | `loans.listMine` | `{}` | own loans as borrower | signed-in |
 | `loans.listIncoming` | `{}` | loans on own tools | signed-in |
+| `loans.loanActivity.list` | `{ loanId, limit? }` | recent activity for a loan | signed-in |
 | `admin.listUsers` | `{}` | all users | admin |
 | `admin.listLoans` | `{}` | all loans | admin |
 
