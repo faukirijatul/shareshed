@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
 import { formatRange } from "./format";
+import { LoanActivity } from "./loan-activity";
 
 export function IncomingRequests() {
   const requests = useQuery(api.requests.listIncoming);
@@ -57,7 +58,10 @@ export function IncomingRequests() {
             )}
 
             {loan && (
-              <p className="text-muted mt-1 text-xs">Loan: {loan.status}</p>
+              <>
+                <p className="text-muted mt-1 text-xs">Loan: {loan.status}</p>
+                <LoanActivity activity={loan.recentActivity ?? []} />
+              </>
             )}
             {loan && loan.status !== "returned" && (
               <button
