@@ -1,11 +1,30 @@
 const cloudfrontDomain = process.env.NEXT_PUBLIC_CLOUDFRONT_DOMAIN;
 
-export function formatDate(epoch: number): string {
-  return new Date(epoch).toISOString().slice(0, 10);
+/**
+ * Dates read as `12 Jun 2026` in the user's own locale and timezone
+ * (DESIGN_SYSTEM.md §9). `toISOString()` is deliberately avoided: it formats in
+ * UTC and shifts the day for anyone west of Greenwich.
+ */
+export function formatDate(
+  epoch: number,
+  locale?: string,
+  timeZone?: string,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone,
+  }).format(epoch);
 }
 
-export function formatRange(start: number, end: number): string {
-  return `${formatDate(start)} → ${formatDate(end)}`;
+export function formatRange(
+  start: number,
+  end: number,
+  locale?: string,
+  timeZone?: string,
+): string {
+  return `${formatDate(start, locale, timeZone)} → ${formatDate(end, locale, timeZone)}`;
 }
 
 /** Human-readable relative time, e.g. "2 days ago", "just now". */

@@ -2,11 +2,12 @@
 
 import { useMutation, useQuery } from "convex/react";
 
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { api } from "@/convex/_generated/api";
 
 import { formatRange } from "./format";
-import { LoanActivity } from "./loan-activity";
-import { StatusPill } from "./status-pill";
+import { RequestRow } from "./request-row";
 
 export function IncomingRequests() {
   const requests = useQuery(api.requests.listIncoming);
@@ -18,7 +19,9 @@ export function IncomingRequests() {
     return <p className="text-muted">Loading…</p>;
   }
   if (requests.length === 0) {
-    return <p className="text-muted">No incoming requests.</p>;
+    return (
+      <EmptyState message="No incoming requests yet. Requests for your listings will appear here." />
+    );
   }
 
   return (
@@ -26,56 +29,35 @@ export function IncomingRequests() {
       {requests.map((request) => {
         const loan = request.loan;
         return (
-          <li
+          <RequestRow
             key={request._id}
-            className="border-border bg-surface rounded-md border p-4"
+            toolName={request.toolName}
+            status={request.status}
+            detail={`${request.borrowerName} · ${formatRange(request.startDate, request.endDate)}`}
+            loan={loan}
           >
-            <div className="flex items-center justify-between">
-              <span className="font-medium">{request.toolName}</span>
-              <StatusPill status={request.status} kind="request" />
-            </div>
-            <p className="text-muted mt-1 text-sm">
-              {request.borrowerName} ·{" "}
-              {formatRange(request.startDate, request.endDate)}
-            </p>
-
             {request.status === "pending" && (
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
+              <>
+                <Button
                   onClick={() => approve({ requestId: request._id })}
-                  className="bg-primary text-primary-foreground rounded-md px-3 py-1 text-sm font-medium"
+                  variant="primary"
                 >
                   Approve
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
                   onClick={() => decline({ requestId: request._id })}
-                  className="border-border rounded-md border px-3 py-1 text-sm"
+                  variant="danger"
                 >
                   Decline
-                </button>
-              </div>
-            )}
-
-            {loan && (
-              <>
-                <p className="text-muted mt-1 text-xs">
-                  Loan: <StatusPill status={loan.status} kind="loan" />
-                </p>
-                <LoanActivity activity={loan.recentActivity ?? []} />
+                </Button>
               </>
             )}
             {loan && loan.status !== "returned" && (
-              <button
-                type="button"
-                onClick={() => markReturned({ loanId: loan._id })}
-                className="border-border mt-2 rounded-md border px-3 py-1 text-sm"
-              >
+              <Button onClick={() => markReturned({ loanId: loan._id })}>
                 Mark returned
-              </button>
+              </Button>
             )}
-          </li>
+          </RequestRow>
         );
       })}
     </ul>
