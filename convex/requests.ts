@@ -31,6 +31,7 @@ async function assertNoOverlap(
   }
 }
 
+
 async function hydrate(ctx: QueryCtx, requests: Doc<"borrowRequests">[]) {
   return await Promise.all(
     requests.map(async (request) => {
@@ -50,7 +51,24 @@ async function hydrate(ctx: QueryCtx, requests: Doc<"borrowRequests">[]) {
         status: request.status,
         createdAt: request.createdAt,
         loan: loan
-          ? { _id: loan._id, status: loan.status, dueDate: loan.dueDate }
+          ? {
+              _id: loan._id,
+              status: loan.status,
+              dueDate: loan.dueDate,
+              recentActivity: await (async () => {
+                const activity = await ctx.db
+                  .query("loanActivity")
+                  .withIndex("by_loan", (q) => q.eq("loanId", loan._id))
+                  .order("desc")
+                  .take(5);
+                return activity.map((a) => ({
+                  type: a.type,
+                  message: a.message,
+                  actor: a.actor,
+                  createdAt: a.createdAt,
+                }));
+              })(),
+            }
           : null,
       };
     }),
