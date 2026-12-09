@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
 import { formatRange } from "./format";
+import { StatusPill } from "./status-pill";
 import { LoanActivity } from "./loan-activity";
 
 export function AdminPanel() {
@@ -32,7 +33,8 @@ export function AdminPanel() {
                 <div>
                   <span className="font-medium">{tool.name}</span>
                   <p className="text-muted text-sm">
-                    {tool.category} · {tool.status}
+                    {tool.category} ·{" "}
+                    <StatusPill status={tool.status} kind="tool" />
                   </p>
                 </div>
                 <button
@@ -99,7 +101,7 @@ export function AdminPanel() {
               >
                 <div className="flex items-center justify-between">
                   <span className="font-medium">{loan.toolName}</span>
-                  <span className="text-muted text-xs">{loan.status}</span>
+                  <StatusPill status={loan.status} kind="loan" />
                 </div>
                 <p className="text-muted mt-1 text-sm">
                   {loan.borrowerName} → {loan.ownerName} ·{" "}
