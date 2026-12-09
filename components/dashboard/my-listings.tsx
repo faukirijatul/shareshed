@@ -4,14 +4,17 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
+import { Button, buttonClass } from "@/components/ui/button";
+import { cardClass } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Field, inputClass } from "@/components/ui/field";
+import { Toast } from "@/components/ui/toast";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { TOOL_CATEGORIES, TOOL_CONDITIONS } from "@/convex/constants";
 
 import { imageUrl } from "./format";
-import { StatusPill } from "./status-pill";
-
-const fieldClass = "w-full rounded-md border border-border px-2 py-1 text-sm";
+import { ToolCard } from "./tool-card";
 
 function isToolCategory(value: string): boolean {
   return (TOOL_CATEGORIES as readonly string[]).includes(value);
@@ -27,6 +30,8 @@ type FormState = {
   description: string;
   imageKey: string | undefined;
 };
+
+type Message = { text: string; tone: "success" | "error" | "info" };
 
 const EMPTY_FORM: FormState = {
   name: "",
@@ -46,7 +51,7 @@ export function MyListings() {
 
   const [editingId, setEditingId] = useState<Id<"tools"> | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
   const [aiNote, setAiNote] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
@@ -55,7 +60,10 @@ export function MyListings() {
   async function onSuggest() {
     const note = aiNote.trim();
     if (!note) {
-      setMessage("Describe the tool first, then ask the assistant.");
+      setMessage({
+        text: "Describe the tool first, then ask the assistant.",
+        tone: "info",
+      });
       return;
     }
     setAiBusy(true);
@@ -69,13 +77,18 @@ export function MyListings() {
           : current.category,
         description: result.description,
       }));
-      setMessage("Suggestion ready — review before saving.");
+      setMessage({
+        text: "Suggestion ready — review before saving.",
+        tone: "success",
+      });
     } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Could not reach the assistant",
-      );
+      setMessage({
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not reach the assistant",
+        tone: "error",
+      });
     } finally {
       setAiBusy(false);
     }
@@ -102,11 +115,12 @@ export function MyListings() {
         throw new Error("Upload failed");
       }
       setForm((current) => ({ ...current, imageKey: key }));
-      setMessage("Image uploaded.");
+      setMessage({ text: "Image uploaded.", tone: "success" });
     } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Could not upload image",
-      );
+      setMessage({
+        text: error instanceof Error ? error.message : "Could not upload image",
+        tone: "error",
+      });
     } finally {
       setImageBusy(false);
     }
@@ -119,18 +133,19 @@ export function MyListings() {
     try {
       if (editingId) {
         await updateTool({ toolId: editingId, ...form });
-        setMessage("Tool updated");
+        setMessage({ text: "Tool updated", tone: "success" });
       } else {
         await createTool(form);
-        setMessage("Tool listed");
+        setMessage({ text: "Tool listed", tone: "success" });
       }
       setEditingId(null);
       setForm(EMPTY_FORM);
       setAiNote("");
     } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Could not save tool",
-      );
+      setMessage({
+        text: error instanceof Error ? error.message : "Could not save tool",
+        tone: "error",
+      });
     } finally {
       setBusy(false);
     }
@@ -163,174 +178,196 @@ export function MyListings() {
         cancelEdit();
       }
     } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Could not delete tool",
-      );
+      setMessage({
+        text: error instanceof Error ? error.message : "Could not delete tool",
+        tone: "error",
+      });
     }
   }
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      <form
-        onSubmit={onSubmit}
-        className="border-border bg-surface rounded-md border p-4"
-      >
-        <h2 className="mb-3 font-semibold">
+      <form id="list-tool-form" onSubmit={onSubmit} className={cardClass}>
+        <h2 className="mb-3 text-xl font-semibold">
           {editingId ? "Edit tool" : "List a tool"}
         </h2>
 
         {awsEnabled && (
-          <div className="border-border mb-3 rounded-md border p-3">
-            <label className="text-muted mb-1 block text-xs font-medium">
-              Describe it (AI assist)
-            </label>
-            <textarea
-              value={aiNote}
-              onChange={(event) => setAiNote(event.target.value)}
-              placeholder="e.g. cordless drill with two batteries"
-              rows={2}
-              maxLength={280}
-              className={fieldClass}
-            />
-            <button
-              type="button"
+          <div className="border-border mb-3 rounded-lg border p-3">
+            <Field
+              label="Describe it (AI assist)"
+              hint="The assistant suggests a category and description for you to review."
+            >
+              {(control) => (
+                <textarea
+                  {...control}
+                  value={aiNote}
+                  onChange={(event) => setAiNote(event.target.value)}
+                  placeholder="e.g. cordless drill with two batteries"
+                  rows={2}
+                  maxLength={280}
+                  className={inputClass}
+                />
+              )}
+            </Field>
+            <Button
+              className="mt-2"
               onClick={onSuggest}
               disabled={aiBusy}
-              className="border-border mt-2 rounded-md border px-3 py-1 text-sm disabled:opacity-50"
+              aria-busy={aiBusy}
             >
               {aiBusy ? "Thinking…" : "Suggest category & description"}
-            </button>
+            </Button>
           </div>
         )}
 
         <div className="grid gap-3">
-          <input
-            value={form.name}
-            onChange={(event) => setForm({ ...form, name: event.target.value })}
-            placeholder="Name"
-            required
-            className={fieldClass}
-          />
-          <select
-            value={form.category}
-            onChange={(event) =>
-              setForm({ ...form, category: event.target.value })
-            }
-            className={fieldClass}
-          >
-            {TOOL_CATEGORIES.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-          <select
-            value={form.condition}
-            onChange={(event) =>
-              setForm({ ...form, condition: event.target.value })
-            }
-            className={fieldClass}
-          >
-            {TOOL_CONDITIONS.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-          <textarea
-            value={form.description}
-            onChange={(event) =>
-              setForm({ ...form, description: event.target.value })
-            }
-            placeholder="Short description"
-            required
-            rows={3}
-            className={fieldClass}
-          />
+          <Field label="Name">
+            {(control) => (
+              <input
+                {...control}
+                value={form.name}
+                onChange={(event) =>
+                  setForm({ ...form, name: event.target.value })
+                }
+                placeholder="Cordless drill"
+                required
+                maxLength={80}
+                className={inputClass}
+              />
+            )}
+          </Field>
+
+          <Field label="Category">
+            {(control) => (
+              <select
+                {...control}
+                value={form.category}
+                onChange={(event) =>
+                  setForm({ ...form, category: event.target.value })
+                }
+                className={inputClass}
+              >
+                {TOOL_CATEGORIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+
+          <Field label="Condition">
+            {(control) => (
+              <select
+                {...control}
+                value={form.condition}
+                onChange={(event) =>
+                  setForm({ ...form, condition: event.target.value })
+                }
+                className={inputClass}
+              >
+                {TOOL_CONDITIONS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+
+          <Field label="Description">
+            {(control) => (
+              <textarea
+                {...control}
+                value={form.description}
+                onChange={(event) =>
+                  setForm({ ...form, description: event.target.value })
+                }
+                placeholder="Short description"
+                required
+                rows={3}
+                maxLength={500}
+                className={inputClass}
+              />
+            )}
+          </Field>
 
           {awsEnabled && (
-            <div>
-              <label className="text-muted mb-1 block text-xs font-medium">
-                Photo
-              </label>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={onPickImage}
-                disabled={imageBusy}
-                className="text-sm"
-              />
-              {form.imageKey && imageUrl(form.imageKey) && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={imageUrl(form.imageKey) ?? ""}
-                  alt="Tool preview"
-                  className="border-border mt-2 h-24 w-24 rounded-md border object-cover"
-                />
+            <Field label="Photo" hint="JPEG, PNG, or WebP.">
+              {(control) => (
+                <>
+                  <input
+                    {...control}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={onPickImage}
+                    disabled={imageBusy}
+                    className="text-sm"
+                  />
+                  {form.imageKey && imageUrl(form.imageKey) && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={imageUrl(form.imageKey) ?? ""}
+                      alt="Tool preview"
+                      className="border-border mt-2 h-24 w-24 rounded-lg border object-cover"
+                    />
+                  )}
+                </>
               )}
-            </div>
+            </Field>
           )}
 
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={busy}
-              className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50"
-            >
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" variant="primary" size="md" disabled={busy}>
               {editingId ? "Save changes" : "List tool"}
-            </button>
+            </Button>
             {editingId && (
-              <button
-                type="button"
-                onClick={cancelEdit}
-                className="border-border rounded-md border px-3 py-1.5 text-sm"
-              >
+              <Button size="md" onClick={cancelEdit}>
                 Cancel
-              </button>
+              </Button>
             )}
           </div>
-          {message && <p className="text-muted text-sm">{message}</p>}
+
+          {message && <Toast tone={message.tone}>{message.text}</Toast>}
         </div>
       </form>
 
       <div>
-        <h2 className="mb-3 font-semibold">My listings</h2>
+        <h2 className="mb-3 text-xl font-semibold">My listings</h2>
         {tools === undefined ? (
           <p className="text-muted">Loading…</p>
         ) : tools.length === 0 ? (
-          <p className="text-muted">Nothing listed yet.</p>
+          <EmptyState
+            message="Nothing listed yet. Add your first tool with the form."
+            action={
+              <a
+                href="#list-tool-form"
+                className={buttonClass({ variant: "primary" })}
+              >
+                List a tool
+              </a>
+            }
+          />
         ) : (
           <ul className="grid gap-3">
             {tools.map((tool) => (
-              <li
+              <ToolCard
                 key={tool._id}
-                className="border-border bg-surface rounded-md border p-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">{tool.name}</span>
-                  <StatusPill status={tool.status} kind="tool" />
-                </div>
-                <p className="text-muted mt-1 text-sm">
-                  {tool.category} · {tool.condition}
-                </p>
-                <p className="mt-2 text-sm">{tool.description}</p>
-                <div className="mt-3 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => startEdit(tool)}
-                    className="border-border rounded-md border px-3 py-1 text-sm"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(tool._id)}
-                    className="border-border text-danger rounded-md border px-3 py-1 text-sm"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </li>
+                name={tool.name}
+                category={tool.category}
+                condition={tool.condition}
+                status={tool.status}
+                description={tool.description}
+                actions={
+                  <>
+                    <Button onClick={() => startEdit(tool)}>Edit</Button>
+                    <Button variant="danger" onClick={() => onDelete(tool._id)}>
+                      Delete
+                    </Button>
+                  </>
+                }
+              />
             ))}
           </ul>
         )}

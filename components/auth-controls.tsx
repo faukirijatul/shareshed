@@ -1,8 +1,9 @@
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 
-const buttonClass =
-  "rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground";
+import { buttonClass } from "@/components/ui/button";
+
+const ctaClass = buttonClass({ variant: "primary", size: "md" });
 
 /**
  * Session-dependent UI. Each export must be rendered inside a <Suspense>
@@ -21,13 +22,13 @@ export function AuthActions() {
     <>
       <Show when="signed-out">
         <SignInButton mode="modal">
-          <button type="button" className={buttonClass}>
+          <button type="button" className={ctaClass}>
             Sign in to lend or borrow
           </button>
         </SignInButton>
       </Show>
       <Show when="signed-in">
-        <Link href="/dashboard" className={buttonClass}>
+        <Link href="/dashboard" className={ctaClass}>
           Go to dashboard
         </Link>
       </Show>
