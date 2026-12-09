@@ -9,6 +9,7 @@ import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { TOOL_CATEGORIES, TOOL_CONDITIONS } from "@/convex/constants";
 
 import { imageUrl } from "./format";
+import { StatusPill } from "./status-pill";
 
 const fieldClass = "w-full rounded-md border border-border px-2 py-1 text-sm";
 
@@ -307,7 +308,7 @@ export function MyListings() {
               >
                 <div className="flex items-center justify-between">
                   <span className="font-medium">{tool.name}</span>
-                  <span className="text-muted text-xs">{tool.status}</span>
+                  <StatusPill status={tool.status} kind="tool" />
                 </div>
                 <p className="text-muted mt-1 text-sm">
                   {tool.category} · {tool.condition}
