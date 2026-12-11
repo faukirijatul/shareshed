@@ -117,7 +117,7 @@ guarded suggestion, and `terraform apply` provisions everything from scratch.
       and local-timezone dates. See DESIGN_SYSTEM.md §5 for the component map.
 - [x] Show recent automation activity on each loan ("Reminder sent 2 days ago").
       Implemented in `components/dashboard/loan-activity.tsx` (PR #43, `3b45d97`).
-- [ ] Data export and deletion path for users (see SECURITY.md §7).
+- [x] Data export and deletion path for users (see SECURITY.md §7).
 - [ ] Write the case study: problem, architecture, security decisions, outcome.
 - [ ] Deploy production and add the project to fauki.com.
 

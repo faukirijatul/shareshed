@@ -56,8 +56,14 @@ product would, because the target role values that mindset.
 - The public list exposes only name and category.
 - The overdue endpoint returns only the fields a reminder needs.
 - Logs and audit entries never contain full email addresses or free text.
-- Data export and deletion are a planned capability (ROADMAP.md Phase 3), not yet
-  built; until then the owner handles such requests manually.
+- Data export and deletion are built (ROADMAP.md Phase 3): `users.exportData`
+  returns the caller's own profile, tools, requests, and loans as JSON with
+  partner identities redacted to display names (no email or `clerkId`).
+  `users.deleteMyData` removes Convex-side personal data in one transaction —
+  it refuses while a non-returned loan involving the user is open, cancels
+  pending requests, deletes own tools and loan history, deletes the user's
+  `auditLogs` rows, and leaves a single terminal `user.delete` audit entry.
+  Clerk sign-in must still be deleted separately in Clerk.
 - Because the domain is not healthcare, no special-category data is processed,
   but the same minimization rules apply as a demonstration.
 
