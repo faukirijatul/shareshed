@@ -78,7 +78,12 @@ export const exportData = query({
       .order("desc")
       .collect();
 
-    type Partner = { id: string; name: string; role: string | null; trustedLender: boolean | null };
+    type Partner = {
+      id: string;
+      name: string;
+      role: string | null;
+      trustedLender: boolean | null;
+    };
     const partners: Record<string, Partner> = {};
     async function partner(id: Id<"users">, role: string): Promise<Partner> {
       const cached = partners[id];
@@ -317,7 +322,10 @@ export const deleteMyData = mutation({
       .collect();
     for (const r of outgoing) {
       if (r.status === "pending") {
-        await ctx.db.patch(r._id, { status: "cancelled", decidedAt: Date.now() });
+        await ctx.db.patch(r._id, {
+          status: "cancelled",
+          decidedAt: Date.now(),
+        });
       }
     }
 
@@ -328,7 +336,10 @@ export const deleteMyData = mutation({
       .collect();
     for (const r of incoming) {
       if (r.status === "pending") {
-        await ctx.db.patch(r._id, { status: "cancelled", decidedAt: Date.now() });
+        await ctx.db.patch(r._id, {
+          status: "cancelled",
+          decidedAt: Date.now(),
+        });
       }
     }
 

@@ -7,7 +7,11 @@ import schema from "./schema";
 const modules = import.meta.glob("./**/*.ts");
 
 const ME = { subject: "clerk_me", email: "me@example.com", name: "Me User" };
-const PEER = { subject: "clerk_peer", email: "peer@example.com", name: "Peer User" };
+const PEER = {
+  subject: "clerk_peer",
+  email: "peer@example.com",
+  name: "Peer User",
+};
 
 async function seedUser(
   t: ReturnType<typeof convexTest>,
@@ -30,7 +34,10 @@ async function seedUser(
 async function seedTool(
   t: ReturnType<typeof convexTest>,
   ownerId: string,
-  overrides: { name?: string; status?: "available" | "reserved" | "on_loan" } = {},
+  overrides: {
+    name?: string;
+    status?: "available" | "reserved" | "on_loan";
+  } = {},
 ) {
   return t.run(async (ctx) => {
     return ctx.db.insert("tools", {
@@ -96,12 +103,16 @@ describe("users deleteMyData", () => {
       });
     });
 
-    await t.withIdentity(ME).mutation(api.users.deleteMyData, { confirm: true });
+    await t
+      .withIdentity(ME)
+      .mutation(api.users.deleteMyData, { confirm: true });
 
     const remaining = await t.run(async (ctx) => ctx.db.get(meId));
     expect(remaining).toBeNull();
 
-    const audits = await t.run(async (ctx) => ctx.db.query("auditLogs").collect());
+    const audits = await t.run(async (ctx) =>
+      ctx.db.query("auditLogs").collect(),
+    );
     expect(audits.some((a) => a.action === "user.delete")).toBe(true);
     // Earlier audit rows for this actor are gone.
     expect(audits.some((a) => a.action === "tool.create")).toBe(false);
@@ -111,7 +122,10 @@ describe("users deleteMyData", () => {
     const t = convexTest(schema, modules);
     const meId = await seedUser(t, ME.subject, ME.name, ME.email);
     const peerId = await seedUser(t, PEER.subject, PEER.name, PEER.email);
-    const toolId = await seedTool(t, peerId, { name: "Saw", status: "on_loan" });
+    const toolId = await seedTool(t, peerId, {
+      name: "Saw",
+      status: "on_loan",
+    });
     await t.run(async (ctx) => {
       const requestId = await ctx.db.insert("borrowRequests", {
         toolId,
@@ -142,7 +156,10 @@ describe("users deleteMyData", () => {
     const t = convexTest(schema, modules);
     const meId = await seedUser(t, ME.subject, ME.name, ME.email);
     const peerId = await seedUser(t, PEER.subject, PEER.name, PEER.email);
-    const toolId = await seedTool(t, meId, { name: "Drill", status: "on_loan" });
+    const toolId = await seedTool(t, meId, {
+      name: "Drill",
+      status: "on_loan",
+    });
     await t.run(async (ctx) => {
       const requestId = await ctx.db.insert("borrowRequests", {
         toolId,
