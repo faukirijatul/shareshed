@@ -23,6 +23,7 @@ endpoint, and the n8n webhook contract.
 | `tools.listAll` | `{ category? }` | tools with status + ownerTrusted | signed-in |
 | `tools.listMine` | `{}` | own tools | signed-in |
 | `users.current` | `{}` | current user or null | signed-in |
+| `users.exportData` | `{}` | own profile/tools/requests/loans JSON; partner identities redacted to display names | signed-in |
 | `requests.listMine` | `{}` | own borrow requests | signed-in |
 | `requests.listIncoming` | `{}` | requests on own tools | signed-in |
 | `loans.listMine` | `{}` | own loans as borrower | signed-in |
@@ -36,6 +37,7 @@ endpoint, and the n8n webhook contract.
 | Function | Args | Rules |
 |---|---|---|
 | `users.getOrCreate` | `{}` | signed-in; provisions user document |
+| `users.deleteMyData` | `{ confirm: true }` | signed-in; refuses while any non-returned loan involves the caller; cancels pending requests; deletes own tools, loan history, and audit rows; leaves one terminal `user.delete` audit entry. Clerk sign-in is *not* deleted here (manage in Clerk) |
 | `tools.create` | name, category, condition, description | signed-in |
 | `tools.update` | toolId, name, category, condition, description | owner only |
 | `tools.remove` | toolId | owner or admin |
